@@ -15,7 +15,7 @@ export interface PatchNote {
 export const patchNotes: PatchNote[] = [
   {
     date: 'December 12, 2026',
-    title: 'Use your phone as a remote',
+    title: 'Tinywatch desktop now has phone remote feature',
     status: 'released',
     summary: 'Control the Tinywatch desktop app from your phone, with nothing to install. Click the new phone icon in the top bar and scan the QR code. Your phone needs to be on the same Wi-Fi as your PC.',
     changes: [
