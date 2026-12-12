@@ -14,6 +14,25 @@ export interface PatchNote {
 
 export const patchNotes: PatchNote[] = [
   {
+    date: 'December 12, 2026',
+    title: 'Use your phone as a remote',
+    status: 'released',
+    summary: 'Control the Tinywatch desktop app from your phone, with nothing to install. Click the new phone icon in the top bar and scan the QR code. Your phone needs to be on the same Wi-Fi as your PC.',
+    changes: [
+      'Play, pause, skip and scrub, plus volume, mute and fullscreen.',
+      'Search and browse movies, shows and anime from your phone, then tap to play on your PC.',
+      'Pick any season and episode, or jump with Next and Previous episode.',
+      'Add the remote to your home screen and it stays connected, so you only scan once.',
+      'If Windows asks about network access, allow it on private networks.',
+      'Click New code in the pairing window to unpair every phone. Turn off stops the remote completely.',
+    ],
+    image: {
+      src: '/patch-notes/phone-remote.webp',
+      alt: 'A man on the couch with a beer and chips, pointing the remote at the TV',
+      aspectRatio: '968 / 644',
+    },
+  },
+  {
     date: 'November 15, 2026',
     title: 'Keep track of your episodes',
     status: 'released',
