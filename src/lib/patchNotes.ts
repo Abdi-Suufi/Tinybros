@@ -14,6 +14,18 @@ export interface PatchNote {
 
 export const patchNotes: PatchNote[] = [
   {
+    date: 'December 16, 2026',
+    title: 'Phone remote: your lists and smoother playback',
+    status: 'released',
+    summary: "Your Continue watching and watchlist are now on the phone remote, and it can answer the player's resume prompt.",
+    changes: [
+      "Browse now opens with your Continue watching and watchlist. Tap something you've started to pick up where you left off.",
+      'When the player asks “Resume watching?”, you can choose Continue or Start over from your phone.',
+      'The mouse pointer hides while you use the remote, so it stays off the video. Move the mouse to bring it back.',
+      'The phone icon in the top bar shows a green dot while a phone is connected.',
+    ],
+  },
+  {
     date: 'December 12, 2026',
     title: 'Tinywatch desktop now has phone remote feature',
     status: 'released',
