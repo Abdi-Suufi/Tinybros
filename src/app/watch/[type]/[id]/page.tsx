@@ -177,8 +177,13 @@ export default function WatchPage({ params }: { params: Promise<{ type: string; 
         : `https://cinesrc.st/embed/movie/${resolvedParams.id}`
     },
     {
+      id: 'vidora',
+      name: 'Vidora (ads)',
+      url: `https://vidora.ac/${resolvedParams.type === 'movie' ? 'movie' : 'tv'}/${resolvedParams.id}${resolvedParams.type === 'tv' ? `/${searchParams.get('season') || '1'}/${searchParams.get('episode') || '1'}` : ''}?primaryColor=FF7575&autoplay=true&nextbutton=false`
+    },
+    {
       id: 'vidzee',
-      name: 'VidZee',
+      name: 'VidZee (ads)',
       url: `https://player.vidzee.wtf/embed/${resolvedParams.type === 'movie' ? 'movie' : 'tv'}/${resolvedParams.id}${resolvedParams.type === 'tv' ? `/${searchParams.get('season') || '1'}/${searchParams.get('episode') || '1'}` : ''}`,
     },
     {
