@@ -831,19 +831,27 @@ export default function Home() {
             
             {/* Navigation Dots */}
             {trending.length > 1 && (
-              <div className="absolute bottom-6 left-1/2 transform -translate-x-1/2 z-20 flex gap-2">
-                {trending.map((_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => goToSlide(index)}
-                    className={`w-3 h-3 rounded-full transition-all ${
-                      index === currentIndex
-                        ? 'bg-gradient-yellow-dot bg-gradient-to-r from-yellow-400 to-yellow-600 w-8'
-                        : 'bg-gray-600 hover:bg-gray-500'
-                    }`}
-                    aria-label={`Go to slide ${index + 1}`}
-                  />
-                ))}
+              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center rounded-full bg-black/30 backdrop-blur-md ring-1 ring-white/10 px-2 py-1.5 shadow-lg shadow-black/20">
+                {trending.map((_, index) => {
+                  const active = index === currentIndex;
+                  return (
+                    <button
+                      key={index}
+                      onClick={() => goToSlide(index)}
+                      className="group flex items-center justify-center h-4 px-[3px] rounded-full outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+                      aria-label={`Go to slide ${index + 1}`}
+                      aria-current={active ? 'true' : undefined}
+                    >
+                      <span
+                        className={`block h-1.5 rounded-full transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          active
+                            ? 'w-6 bg-gradient-to-r from-yellow-400 to-yellow-600 shadow-[0_0_8px_rgba(255,255,255,0.25)]'
+                            : 'w-1.5 bg-white/40 group-hover:bg-white/75 group-hover:scale-125'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
               </div>
             )}
           </>
