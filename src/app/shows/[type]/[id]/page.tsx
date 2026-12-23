@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import WatchNowLabel from '@/components/WatchNowLabel';
 import Link from 'next/link';
 import { use } from 'react';
 import { getImageUrl, TMDBShow, TMDBSeason, TMDBEpisode } from '@/lib/tmdb';
@@ -104,9 +105,9 @@ export default function ShowPage({ params }: { params: Promise<{ type: string; i
 
             <Link
               href={`/watch/${resolvedParams.type}/${resolvedParams.id}`}
-              className="inline-block px-8 py-3 bg-gradient-orange-yellow bg-gradient-to-r from-yellow-400 to-yellow-600 text-black rounded-full text-lg font-semibold hover:opacity-90 transition-opacity"
+              className="watch-btn"
             >
-              Watch Now
+              <WatchNowLabel />
             </Link>
           </div>
         </div>

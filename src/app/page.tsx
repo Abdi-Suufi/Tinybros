@@ -1,6 +1,7 @@
 'use client';
 
 import Image from "next/image";
+import WatchNowLabel from '@/components/WatchNowLabel';
 import { useRef, useState, useEffect, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { fetchTrending, fetchMovies, fetchTVShows, fetchAnime, getImageUrl, TMDBShow } from "@/lib/tmdb";
@@ -503,17 +504,9 @@ export default function Home() {
               </p>
               <button
                 onClick={() => handleShowClick(show.id, show.media_type)}
-                className="bg-gradient-orange-yellow-light bg-gradient-to-r from-yellow-400 to-yellow-600 text-black px-10 py-4 rounded-full text-xl font-semibold hover:opacity-90 transition-opacity flex items-center gap-3 shadow-lg"
+                className="watch-btn"
               >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-7 w-7"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-                Watch Now
+                <WatchNowLabel />
               </button>
             </div>
           </div>
@@ -831,7 +824,7 @@ export default function Home() {
             
             {/* Navigation Dots */}
             {trending.length > 1 && (
-              <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center rounded-full bg-black/30 backdrop-blur-md ring-1 ring-white/10 px-2 py-1.5 shadow-lg shadow-black/20">
+              <div className="keep-dark absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center rounded-full bg-black/30 backdrop-blur-md ring-1 ring-white/10 px-2 py-1.5 shadow-lg shadow-black/20">
                 {trending.map((_, index) => {
                   const active = index === currentIndex;
                   return (

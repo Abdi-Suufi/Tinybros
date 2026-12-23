@@ -391,16 +391,6 @@ html[data-mode="light"] .hero-scrim {
   background-image: linear-gradient(to right, var(--color-yellow-500), var(--color-yellow-600));
 }
 
-.bg-gradient-orange-yellow-light {
-  background-color: var(--color-yellow-400); /* yellow-500 fallback */
-  background-image: linear-gradient(to right, var(--color-yellow-400), var(--color-yellow-600));
-}
-
-.bg-gradient-yellow-dot {
-  background-color: var(--color-yellow-400); /* yellow-400 fallback */
-  background-image: linear-gradient(to right, var(--color-yellow-400), var(--color-yellow-500));
-}
-
 /* Glass surfaces (source dropdown, featured buttons) */
 .glass {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04));
@@ -440,5 +430,111 @@ html[data-mode="light"] .hero-scrim {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/*
+ * Watch Now button: a dark glass pill with a round play badge, tinted by the active theme.
+ * Adapted from https://uiverse.io/elijahgummer/hard-turkey-58
+ * (MIT License, Copyright 2026 Farrel Putra, https://x.com/farrelput/status/1772222462329287156)
+ */
+.watch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-yellow-400) 40%, transparent);
+  border-radius: 9999px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, color-mix(in srgb, var(--color-yellow-600) 38%, #0d0d0d) 82%, transparent),
+    color-mix(in srgb, color-mix(in srgb, var(--color-yellow-600) 16%, #0d0d0d) 82%, transparent)
+  );
+  backdrop-filter: blur(16px) saturate(1.5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 2px 4px rgb(0 0 0 / 0.5),
+    0 10px 24px rgb(0 0 0 / 0.4);
+  color: #ffffff;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.watch-btn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: linear-gradient(to bottom, var(--color-yellow-400), var(--color-yellow-600));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 1px 4px rgb(0 0 0 / 0.5);
+  color: #ffffff;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.watch-btn-icon svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.45));
+}
+
+.watch-btn:hover {
+  border-color: var(--color-yellow-400);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.25),
+    0 2px 4px rgb(0 0 0 / 0.5),
+    0 10px 32px color-mix(in srgb, var(--color-yellow-500) 45%, transparent);
+}
+
+/* Light mode: pale frosted glass with dark text, still tinted by the theme */
+html[data-mode="light"] .watch-btn {
+  border-color: color-mix(in srgb, var(--color-yellow-600) 45%, transparent);
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, color-mix(in srgb, var(--color-yellow-400) 6%, #ffffff) 90%, transparent),
+    color-mix(in srgb, color-mix(in srgb, var(--color-yellow-400) 20%, #ffffff) 90%, transparent)
+  );
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 1px 3px rgb(0 0 0 / 0.15),
+    0 8px 20px rgb(0 0 0 / 0.15);
+  color: #1f1606;
+}
+
+html[data-mode="light"] .watch-btn:hover {
+  border-color: var(--color-yellow-600);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 1px 3px rgb(0 0 0 / 0.15),
+    0 10px 28px color-mix(in srgb, var(--color-yellow-500) 45%, transparent);
+}
+
+.watch-btn:hover .watch-btn-icon {
+  transform: scale(1.08);
+}
+
+.watch-btn:active {
+  transform: translateY(2px);
+}
+
+.watch-btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+html[data-mode="light"] .watch-btn:focus-visible {
+  outline-color: var(--color-yellow-600);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .watch-btn,
+  .watch-btn-icon {
+    transition: none;
   }
 }
