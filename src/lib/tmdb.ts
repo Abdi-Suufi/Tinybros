@@ -75,13 +75,18 @@ export interface TMDBPerson {
 
 export interface TMDBCredits {
   cast: TMDBCast[];
-  crew?: Array<{
-    id: number;
-    name: string;
-    job: string;
-    profile_path: string | null;
-  }>;
+  crew?: TMDBCrew[];
 }
+
+export interface TMDBCrew {
+  id: number;
+  name: string;
+  job: string;
+  profile_path: string | null;
+}
+
+/** Which of a person's credits to list. */
+export type PersonDepartment = 'acting' | 'directing' | 'creating';
 
 async function fetchFromTMDB(endpoint: string) {
   const data = await fetchJsonFromTMDB(endpoint);
@@ -250,12 +255,13 @@ export async function searchPeople(query: string): Promise<TMDBPerson[]> {
 
 export async function fetchPersonCredits(
   personId: string,
-  department: 'acting' | 'directing' = 'acting'
+  department: PersonDepartment = 'acting'
 ): Promise<TMDBShow[]> {
   const data = await fetchJsonFromTMDB(`/person/${personId}/combined_credits`);
-  const credits = department === 'directing'
+  const crewJob = department === 'creating' ? 'Creator' : 'Director';
+  const credits = department !== 'acting'
     ? (Array.isArray(data?.crew) ? data.crew : []).filter(
-        (show: TMDBShow & { job?: string }) => show.job === 'Director'
+        (show: TMDBShow & { job?: string }) => show.job === crewJob
       )
     : Array.isArray(data?.cast) ? data.cast : [];
   const seen = new Set<string>();
@@ -270,7 +276,7 @@ export async function fetchPersonCredits(
     show.media_type === 'tv' && /^(self|himself|herself|themselves)\b/i.test(show.character || '');
 
   const hasMainRole = (show: PersonCredit) => {
-    if (department === 'directing') return false;
+    if (department !== 'acting') return false;
     if (show.media_type === 'tv') return (show.episode_count || 0) >= mainTVEpisodeCount;
     return typeof show.order === 'number' && show.order <= mainCastLimit;
   };
@@ -278,9 +284,9 @@ export async function fetchPersonCredits(
   return credits
     .filter((show: PersonCredit) => show.media_type === 'movie' || show.media_type === 'tv')
     .filter((show: PersonCredit) => show.poster_path)
-    .filter((show: PersonCredit) => department === 'directing' || !isSelfAppearance(show))
+    .filter((show: PersonCredit) => department !== 'acting' || !isSelfAppearance(show))
     .filter((show: PersonCredit) => (
-      department === 'directing'
+      department !== 'acting'
       || typeof show.order !== 'number'
       || show.order <= mainCastLimit
     ))
@@ -482,5 +488,45 @@ export async function fetchMovieCast(movieId: string): Promise<TMDBCredits> {
 }
 
 export async function fetchTVCast(tvId: string): Promise<TMDBCredits> {
-  return fetchJsonFromTMDB(`/tv/${tvId}/credits`);
+  // A show's plain credits rarely include directors, since they are credited per episode;
+  // the aggregate credits cover every episode, and creators are listed on the show itself.
+  const data: {
+    credits?: TMDBCredits;
+    created_by?: Omit<TMDBCrew, 'job'>[];
+    aggregate_credits?: {
+      crew?: Array<Omit<TMDBCrew, 'job'> & { jobs?: { job: string; episode_count: number }[] }>;
+    };
+  } = await fetchJsonFromTMDB(`/tv/${tvId}?append_to_response=credits,aggregate_credits`);
+
+  const creators = data.created_by ?? [];
+  const creatorIds = new Set(creators.map((creator) => creator.id));
+  const directors = (data.aggregate_credits?.crew ?? [])
+    .map((person) => ({
+      person,
+      episodes: (person.jobs ?? [])
+        .filter(({ job }) => job === 'Director')
+        .reduce((total, { episode_count }) => total + episode_count, 0),
+    }))
+    .filter(({ episodes }) => episodes > 0)
+    .sort((a, b) => b.episodes - a.episodes)
+    .map(({ person }) => person);
+
+  // Long-running shows have dozens of directors, so only the most frequent are kept
+  const mainDirectors = directors.filter(({ id }) => !creatorIds.has(id)).slice(0, 3);
+  const directingCreators = directors.filter(({ id }) => creatorIds.has(id));
+
+  const toCrew = (job: string) => ({ id, name, profile_path }: Omit<TMDBCrew, 'job'>): TMDBCrew => ({
+    id,
+    name,
+    profile_path,
+    job,
+  });
+
+  return {
+    cast: data.credits?.cast ?? [],
+    crew: [
+      ...creators.map(toCrew('Creator')),
+      ...[...directingCreators, ...mainDirectors].map(toCrew('Director')),
+    ],
+  };
 }

@@ -53,31 +53,33 @@ function SearchResults() {
   const [person, setPerson] = useState<TMDBPerson | null>(null);
   const [bioExpanded, setBioExpanded] = useState(false);
   useEffect(() => setBioExpanded(false), [personId]);
-  const isDirector = department === 'directing' || person?.known_for_department === 'Directing';
+  const isCreator = department === 'creating';
+  const isDirector = !isCreator && (department === 'directing' || person?.known_for_department === 'Directing');
   const heading = personId
-    ? `Movies and Series ${isDirector ? 'directed by' : 'with'} ${person?.name || personName || (isDirector ? 'This Director' : 'This Cast Member')}`
+    ? `Movies and Series ${isCreator ? 'created by' : isDirector ? 'directed by' : 'with'} ${person?.name || personName || (isCreator ? 'This Creator' : isDirector ? 'This Director' : 'This Cast Member')}`
     : `Search Results for "${query}"`;
   const getShows = useCallback(async () => {
     if (personId) {
       const profile = await fetchPersonDetails(personId);
       setPerson(profile);
+      if (isCreator) return fetchPersonCredits(personId, 'creating');
       const personIsDirector = department === 'directing' || profile.known_for_department === 'Directing';
       return fetchPersonCredits(personId, personIsDirector ? 'directing' : 'acting');
     }
 
     return searchShows(query);
-  }, [department, personId, query]);
+  }, [department, isCreator, personId, query]);
 
   // Update page title based on search query
   useEffect(() => {
     if (personId) {
-      document.title = `${person?.name || personName || (isDirector ? 'Director' : 'Cast Member')} | Tinywatch`;
+      document.title = `${person?.name || personName || (isCreator ? 'Creator' : isDirector ? 'Director' : 'Cast Member')} | Tinywatch`;
     } else if (query) {
       document.title = `Search: "${query}" | Tinywatch`;
     } else {
       document.title = 'Search | Tinywatch';
     }
-  }, [isDirector, personId, personName, person?.name, query]);
+  }, [isCreator, isDirector, personId, personName, person?.name, query]);
 
     return (
     <div className="w-full px-4 sm:px-6 lg:px-8 pt-24 pb-8">

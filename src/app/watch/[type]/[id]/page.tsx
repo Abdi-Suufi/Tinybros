@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, use, type IframeHTMLAttributes } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { getImageUrl, TMDBCast } from '@/lib/tmdb';
+import { fetchMovieCast, fetchTVCast, getImageUrl, TMDBCredits } from '@/lib/tmdb';
 import Image from 'next/image';
 import Link from 'next/link';
 import { DiscussionEmbed } from 'disqus-react';
@@ -106,7 +106,8 @@ export default function WatchPage({ params }: { params: Promise<{ type: string; 
   const [show, setShow] = useState<ShowDetails | null>(null);
   const [episodes, setEpisodes] = useState<Episode[]>([]);
   const [recommendations, setRecommendations] = useState<RecommendedShow[]>([]);
-  const [cast, setCast] = useState<TMDBCast[]>([]);
+  const [credits, setCredits] = useState<TMDBCredits>({ cast: [], crew: [] });
+  const hasCredits = credits.cast.length > 0 || Boolean(credits.crew?.length);
   const [selectedSeason, setSelectedSeason] = useState(() => Number(searchParams.get('season')) || 1);
   const [loading, setLoading] = useState(true);
   const [selectedSource, setSelectedSource] = useState<string>('cinesrc');
@@ -529,7 +530,7 @@ export default function WatchPage({ params }: { params: Promise<{ type: string; 
         const season = searchParams.get('season') || '1';
         const failed = Promise.resolve(null);
         // Request everything at once; each response is handled below as before
-        const [showResponse, episodesResponse, recommendationsResponse, creditsResponse] = await Promise.all([
+        const [showResponse, episodesResponse, recommendationsResponse, creditsData] = await Promise.all([
           fetch(
             `https://api.themoviedb.org/3/${resolvedParams.type}/${resolvedParams.id}?api_key=${process.env.NEXT_PUBLIC_TMDB_API_KEY}`
           ),
@@ -541,9 +542,10 @@ export default function WatchPage({ params }: { params: Promise<{ type: string; 
           fetch(
             `https://api.themoviedb.org/3/${resolvedParams.type}/${resolvedParams.id}/recommendations?api_key=${process.env.NEXT_PUBLIC_TMDB_API_KEY}`
           ).catch(() => failed),
-          fetch(
-            `https://api.themoviedb.org/3/${resolvedParams.type}/${resolvedParams.id}/credits?api_key=${process.env.NEXT_PUBLIC_TMDB_API_KEY}`
-          ).catch(() => failed),
+          (resolvedParams.type === 'tv'
+            ? fetchTVCast(resolvedParams.id)
+            : fetchMovieCast(resolvedParams.id)
+          ).catch(() => null),
         ]);
 
         if (!showResponse.ok) {
@@ -566,9 +568,8 @@ export default function WatchPage({ params }: { params: Promise<{ type: string; 
           setRecommendations(results.filter((item) => item.poster_path));
         }
 
-        if (creditsResponse?.ok) {
-          const creditsData = await creditsResponse.json();
-          setCast(creditsData.cast || []);
+        if (creditsData) {
+          setCredits({ cast: creditsData.cast ?? [], crew: creditsData.crew ?? [] });
         }
       } catch (error) {
         console.error('Error fetching data:', error);
@@ -1019,7 +1020,7 @@ export default function WatchPage({ params }: { params: Promise<{ type: string; 
 
         {/* Episodes & Cast: side-by-side scrollable panels for TV (episodes first, so on top on mobile), plain cast grid for movies */}
         {resolvedParams.type === 'tv' && episodes.length > 0 ? (
-          <div className={`mt-16 grid grid-cols-1 gap-8 ${cast.length > 0 ? 'lg:grid-cols-2' : ''}`}>
+          <div className={`mt-16 grid grid-cols-1 gap-8 ${hasCredits ? 'lg:grid-cols-2' : ''}`}>
           <section className="flex h-[560px] lg:h-[680px] flex-col rounded-2xl border border-yellow-500/20 bg-black p-4">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-yellow-400 to-yellow-600">
@@ -1062,14 +1063,14 @@ export default function WatchPage({ params }: { params: Promise<{ type: string; 
             </div>
           </section>
 
-            {cast.length > 0 && (
+            {hasCredits && (
               <section className="h-[560px] lg:h-[680px] rounded-2xl border border-yellow-500/20 bg-black p-4">
-                <CastView cast={cast} scrollable />
+                <CastView cast={credits.cast} crew={credits.crew} scrollable />
               </section>
             )}
           </div>
         ) : (
-          cast.length > 0 && <CastView cast={cast} />
+          hasCredits && <CastView cast={credits.cast} crew={credits.crew} />
         )}
 
         {/* Recommended Section */}
