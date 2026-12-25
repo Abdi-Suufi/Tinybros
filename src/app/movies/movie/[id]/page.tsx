@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 import { getImageUrl, TMDBShow, fetchMovieCast, TMDBCredits } from '@/lib/tmdb';
 import CastView from '@/components/CastView';
 import ImdbRating from '@/components/ImdbRating';
+import LetterboxdButton from '@/components/LetterboxdButton';
 
 async function getShowDetails(id: string): Promise<TMDBShow> {
   const response = await fetch(
@@ -113,12 +114,15 @@ export default function MoviePage({ params }: { params: Promise<{ id: string }> 
               ))}
             </div>
 
-            <Link
-              href={`/watch/movie/${resolvedParams.id}`}
-              className="watch-btn"
-            >
-              <WatchNowLabel />
-            </Link>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link
+                href={`/watch/movie/${resolvedParams.id}`}
+                className="watch-btn"
+              >
+                <WatchNowLabel />
+              </Link>
+              <LetterboxdButton tmdbId={resolvedParams.id} />
+            </div>
           </div>
         </div>
 

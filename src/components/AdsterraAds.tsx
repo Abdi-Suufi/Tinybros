@@ -1,5 +1,25 @@
 'use client';
 
+import { useSyncExternalStore } from 'react';
+
+// Matches Tailwind's lg breakpoint, where the watch page has room for ads beside the player
+const DESKTOP_QUERY = '(min-width: 64rem)';
+
+function subscribeToDesktop(onChange: () => void) {
+  const query = window.matchMedia(DESKTOP_QUERY);
+  query.addEventListener('change', onChange);
+  return () => query.removeEventListener('change', onChange);
+}
+
+/** null until the browser width is known, so ads never load in the wrong slot first. */
+export function useIsDesktop(): boolean | null {
+  return useSyncExternalStore<boolean | null>(
+    subscribeToDesktop,
+    () => window.matchMedia(DESKTOP_QUERY).matches,
+    () => null
+  );
+}
+
 export function AdsterraSidebar({ placement }: { placement: 'left' | 'right' }) {
   const ad = placement === 'left'
     ? {
@@ -14,7 +34,7 @@ export function AdsterraSidebar({ placement }: { placement: 'left' | 'right' }) 
   return (
     <aside
       aria-label={`${placement === 'left' ? 'Left' : 'Right'} advertisement`}
-      className={`mx-auto flex w-[160px] flex-col items-center lg:mx-0 ${
+      className={`flex w-[160px] flex-col items-center ${
         placement === 'left' ? 'lg:col-start-1' : 'lg:col-start-3'
       } lg:row-start-1`}
     >

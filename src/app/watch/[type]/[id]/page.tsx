@@ -8,10 +8,11 @@ import Link from 'next/link';
 import { DiscussionEmbed } from 'disqus-react';
 import WatchlistToggle from '@/components/WatchlistToggle';
 import CastView from '@/components/CastView';
-import { AdsterraSidebar } from '@/components/AdsterraAds';
+import { AdsterraSidebar, useIsDesktop } from '@/components/AdsterraAds';
 import { UP_NEXT_POSITION, useWatchProgress, type WatchProgress } from '@/components/WatchProgressContext';
 import { useWatchedEpisodes } from '@/components/WatchedEpisodesContext';
 import EpisodeCard from '@/components/EpisodeCard';
+import LetterboxdButton from '@/components/LetterboxdButton';
 
 interface ShowDetails {
   id: number;
@@ -140,8 +141,11 @@ export default function WatchPage({ params }: { params: Promise<{ type: string; 
   const nextEpisodeRef = useRef<{ afterKey: string; season: number; episode: number } | null>(null);
   // Set when the player reports the episode really ended, to offer the next one
   const [endedKey, setEndedKey] = useState<string | null>(null);
+  // Set once a movie passes 90% or ends, to prompt for a Letterboxd entry
+  const [finishedMovieKey, setFinishedMovieKey] = useState<string | null>(null);
   const { records: watchProgress, ready: progressReady, saveProgress, removeProgress } = useWatchProgress();
   const { setWatched } = useWatchedEpisodes();
+  const isDesktop = useIsDesktop();
   const mediaType = resolvedParams.type === 'movie' ? 'movie' : 'tv';
   const currentSeason = Number(searchParams.get('season')) || 1;
   const currentEpisode = Number(searchParams.get('episode')) || 1;
@@ -475,6 +479,7 @@ export default function WatchPage({ params }: { params: Promise<{ type: string; 
 
       if (isEnded || (hasValidTime && (currentTimeValue as number) > (durationValue as number) * 0.9)) {
         finishedProgressKeyRef.current = progressKey;
+        if (mediaType === 'movie') setFinishedMovieKey(progressKey);
         if (mediaType === 'tv' && progressSeason !== null && progressEpisode !== null) {
           setWatched(Number(resolvedParams.id), progressSeason, progressEpisode, true);
         }
@@ -633,6 +638,7 @@ export default function WatchPage({ params }: { params: Promise<{ type: string; 
     latestPlaybackRef.current = null;
     lastProgressSaveAtRef.current = 0;
     finishedProgressKeyRef.current = null;
+    setFinishedMovieKey(null);
     setPinnedPlayer(null);
     setResumeStart({ key: progressKey, seconds: 0 });
     setPlayerReload((current) => current + 1);
@@ -885,8 +891,12 @@ export default function WatchPage({ params }: { params: Promise<{ type: string; 
           </div>
         )}
         </div>
-        <AdsterraSidebar placement="left" />
-        <AdsterraSidebar placement="right" />
+        {isDesktop === true && (
+          <>
+            <AdsterraSidebar placement="left" />
+            <AdsterraSidebar placement="right" />
+          </>
+        )}
       </div>
       {/* Current Episode Display (when player is active) - plain text, abbreviated on mobile */}
       {showPlayer && resolvedParams.type === 'tv' && (
@@ -966,6 +976,16 @@ export default function WatchPage({ params }: { params: Promise<{ type: string; 
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* Letterboxd only covers films, so this is hidden for series */}
+      {showPlayer && mediaType === 'movie' && (
+        <div className="flex flex-wrap items-center justify-center gap-3 px-4 py-2" aria-live="polite">
+          {finishedMovieKey === progressKey && (
+            <span className="text-sm text-gray-300">Finished watching? Add it to your diary.</span>
+          )}
+          <LetterboxdButton tmdbId={resolvedParams.id} highlighted={finishedMovieKey === progressKey} />
         </div>
       )}
 
@@ -1071,6 +1091,14 @@ export default function WatchPage({ params }: { params: Promise<{ type: string; 
           </div>
         ) : (
           hasCredits && <CastView cast={credits.cast} crew={credits.crew} />
+        )}
+
+        {/* Below desktop width the ads sit here, so they don't push the page down under the player */}
+        {isDesktop === false && (
+          <div className="mt-16 flex justify-center gap-4">
+            <AdsterraSidebar placement="left" />
+            <AdsterraSidebar placement="right" />
+          </div>
         )}
 
         {/* Recommended Section */}

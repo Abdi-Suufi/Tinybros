@@ -14,6 +14,23 @@ export interface PatchNote {
 
 export const patchNotes: PatchNote[] = [
   {
+    date: 'December 25, 2026',
+    title: 'Log your movies on Letterboxd',
+    status: 'released',
+    summary: 'Finished a movie? There’s now a button that takes you straight to it on Letterboxd so you can log it.',
+    changes: [
+      'Make sure you’re already signed in to Letterboxd in your browser, then just tap “Log on Letterboxd” and add it to your diary.',
+      'It’s on every movie page and under the player, and it lights up when you finish a movie on the main player. Movies only, no shows.',
+      'On mobile, the ads moved way down the page so you’re not scrolling forever to reach everything. You’re welcome.',
+      'There is a plan to make the process to be just 1 click to log but its not yet ready nor is there an eta on it.',
+    ],
+    image: {
+      src: '/patch-notes/letterboxd-dap.webp',
+      alt: 'The president, wearing the Tinywatch logo, dapping up a guy wearing the Letterboxd logo',
+      aspectRatio: '4 / 5',
+    },
+  },
+  {
     date: 'December 16, 2026',
     title: 'Phone remote: your lists and smoother playback',
     status: 'released',
