@@ -6,6 +6,7 @@ import { useState, useEffect, type ReactNode } from "react";
 import { useWatchlist } from "@/components/WatchlistContext";
 import SearchAutocomplete from "@/components/SearchAutocomplete";
 import WatchlistAccount from "@/components/WatchlistAccount";
+import DownloadAppButton from "@/components/DownloadAppButton";
 
 interface NavItem {
   href: string;
@@ -106,35 +107,39 @@ export default function Navbar() {
             Tinywatch
           </Link>
 
-          {/* Icon pill: page links, then search and account */}
-          <div
-            data-nav-pill
-            className="flex items-center gap-0.5 rounded-xl border border-yellow-500/20 bg-black/80 p-1 shadow-[0_4px_24px_rgba(0,0,0,0.5)] backdrop-blur-md"
-          >
-            {NAV_ITEMS.map((item) => {
-              const active = item.isActive(pathname);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-label={item.label}
-                  aria-current={active ? 'page' : undefined}
-                  className={`flex items-center gap-2 rounded-lg p-2 text-sm font-semibold transition-colors md:px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 ${
-                    active
-                      ? 'bg-yellow-500/15 text-yellow-300'
-                      : 'text-gray-300 hover:bg-white/10 hover:text-yellow-300'
-                  }`}
-                >
-                  {item.icon}
-                  <span className="hidden md:inline">{item.label}</span>
-                </Link>
-              );
-            })}
+          <div className="flex items-center gap-2">
+            <DownloadAppButton />
 
-            <span className="mx-1 h-6 w-px bg-white/15" aria-hidden="true" />
+            {/* Icon pill: page links, then search and account */}
+            <div
+              data-nav-pill
+              className="flex items-center gap-0.5 rounded-xl border border-yellow-500/20 bg-black/80 p-1 shadow-[0_4px_24px_rgba(0,0,0,0.5)] backdrop-blur-md"
+            >
+              {NAV_ITEMS.map((item) => {
+                const active = item.isActive(pathname);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-label={item.label}
+                    aria-current={active ? 'page' : undefined}
+                    className={`flex items-center gap-2 rounded-lg p-2 text-sm font-semibold transition-colors md:px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 ${
+                      active
+                        ? 'bg-yellow-500/15 text-yellow-300'
+                        : 'text-gray-300 hover:bg-white/10 hover:text-yellow-300'
+                    }`}
+                  >
+                    {item.icon}
+                    <span className="hidden md:inline">{item.label}</span>
+                  </Link>
+                );
+              })}
 
-            <SearchAutocomplete isScrolled={isScrolled} enableShortcut triggerClassName={PILL_ICON_BUTTON} />
-            <WatchlistAccount triggerClassName={PILL_ICON_BUTTON} />
+              <span className="mx-1 h-6 w-px bg-white/15" aria-hidden="true" />
+
+              <SearchAutocomplete isScrolled={isScrolled} enableShortcut triggerClassName={PILL_ICON_BUTTON} />
+              <WatchlistAccount triggerClassName={PILL_ICON_BUTTON} />
+            </div>
           </div>
         </div>
       </nav>

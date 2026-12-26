@@ -14,6 +14,17 @@ export interface PatchNote {
 
 export const patchNotes: PatchNote[] = [
   {
+    date: 'December 26, 2026',
+    title: 'Get the Windows app straight from the site',
+    status: 'released',
+    summary: 'There’s now a “Download for Windows” button in the top bar, so getting the desktop app is just one click.',
+    changes: [
+      'Windows might say “Windows protected your PC” when you open it. That’s just because the installer isn’t signed, so click More info, then Run anyway.',
+      'You won’t see the button on phones and tablets, or inside the app itself, since you’ve already got it.',
+      'Already have the app? No need to download it again, it updates itself. Just restart it when it asks.',
+    ],
+  },
+  {
     date: 'December 25, 2026',
     title: 'Log your movies on Letterboxd',
     status: 'released',
